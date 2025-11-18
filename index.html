@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHRIS'S ROUTE</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: #F5F5F5;
+            color: #2C2C2C;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: #FFFFFF;
+            padding: 24px 32px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: #000000;
+        }
+
+        .header h1 span {
+            color: #FF6B35;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+            color: #000000;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            color: #2C2C2C;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #FF6B35;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #FF6B35;
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            background: #E55A28;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-secondary {
+            background: #E0E0E0;
+            color: #2C2C2C;
+        }
+
+        .btn-secondary:hover {
+            background: #D0D0D0;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        .btn-full {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .btn-danger {
+            background: #DC3545;
+            color: #FFFFFF;
+        }
+
+        .btn-danger:hover {
+            background: #C82333;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            cursor: pointer;
+            accent-color: #FF6B35;
+        }
+
+        .checkbox-group label {
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        #map {
+            width: 100%;
+            height: 600px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .route-summary {
+            background: linear-gradient(135deg, #FF6B35 0%, #FF8F66 100%);
+            color: #FFFFFF;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .route-summary h3 {
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .route-summary .stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .route-summary .stat span:first-child {
+            opacity: 0.9;
+        }
+
+        .route-summary .stat span:last-child {
+            font-weight: 700;
+        }
+
+        .stop-item {
+            background: #FFFFFF;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .stop-item:hover {
+            border-color: #FF6B35;
+        }
+
+        .stop-item.completed {
+            background: #F8F8F8;
+            opacity: 0.7;
+        }
+
+        .stop-number {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            background: #FF6B35;
+            color: #FFFFFF;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-right: 12px;
+        }
+
+        .stop-item.completed .stop-number {
+            background: #28A745;
+        }
+
+        .stop-name {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stop-address {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .stop-meta {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .stop-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .status-message {
+            background: #FFF3E0;
+            border-left: 4px solid #FF6B35;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255, 107, 53, 0.3);
+            border-radius: 50%;
+            border-top-color: #FF6B35;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid #E0E0E0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: #FF6B35;
+            border-bottom-color: #FF6B35;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .address-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .address-item {
+            padding: 12px;
+            border-bottom: 1px solid #E0E0E0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .address-item:hover {
+            background: #F8F8F8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #000000;
+            color: #FFFFFF;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .search-box {
+            margin-bottom: 16px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .nickname {
+            font-style: italic;
+            color: #FF6B35;
+            font-size: 13px;
+        }
+
+        .inline-edit {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .inline-edit input {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CHRIS'S <span>ROUTE</span></h1>
+    </div>
+
+    <div class="container">
+        <!-- Starting Point Section -->
+        <div class="card">
+            <h2>Starting Point</h2>
+            <div class="input-group">
+                <label for="startAddress">Enter Address</label>
+                <input type="text" id="startAddress" placeholder="123 Main St, Detroit, MI 48226">
+            </div>
+            <button class="btn btn-secondary btn-full" id="useLocationBtn">Use Current Location</button>
+            <div id="selectedStart" class="status-message hidden"></div>
+        </div>
+
+        <!-- Configuration Section -->
+        <div class="card">
+            <h2>Route Configuration</h2>
+            <div class="input-group">
+                <label for="numStops">Number of Stops</label>
+                <input type="number" id="numStops" value="5" min="1" max="25">
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="returnToStart">
+                <label for="returnToStart">Return to Starting Point</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="prioritizeUnvisited">
+                <label for="prioritizeUnvisited">Prioritize Unvisited Addresses</label>
+            </div>
+            <button class="btn btn-primary btn-full" id="generateRouteBtn">Generate Route</button>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="statusContainer" class="hidden"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Map Column -->
+            <div>
+                <div id="map"></div>
+            </div>
+
+            <!-- Route Details Column -->
+            <div>
+                <div id="routeSummary" class="hidden"></div>
+                <div id="routeStops"></div>
+                <button class="btn btn-primary btn-full hidden" id="addStopBtn">Add Stop Along Route</button>
+            </div>
+        </div>
+
+        <!-- Management Section -->
+        <div class="card" style="margin-top: 24px;">
+            <h2>Address Management</h2>
+            <div class="tabs">
+                <button class="tab active" data-tab="monitor">Monitor Addresses</button>
+                <button class="tab" data-tab="create">Create New</button>
+                <button class="tab" data-tab="deleted">Deleted</button>
+            </div>
+
+            <!-- Monitor Tab -->
+            <div class="tab-content active" id="monitor-tab">
+                <div class="search-box">
+                    <input type="text" id="searchAddresses" placeholder="Search addresses...">
+                </div>
+                <div class="input-group">
+                    <label for="sortBy">Sort By</label>
+                    <select id="sortBy">
+                        <option value="name">Name</option>
+                        <option value="lastVisited">Last Visited</option>
+                        <option value="neverVisited">Never Visited</option>
+                    </select>
+                </div>
+                <div class="address-list" id="addressList"></div>
+            </div>
+
+            <!-- Create Tab -->
+            <div class="tab-content" id="create-tab">
+                <div class="input-group">
+                    <label for="newName">Business Name *</label>
+                    <input type="text" id="newName" required>
+                </div>
+                <div class="input-group">
+                    <label for="newAddress">Street Address *</label>
+                    <input type="text" id="newAddress" required>
+                </div>
+                <div class="input-group">
+                    <label for="newCity">City</label>
+                    <input type="text" id="newCity" value="Detroit">
+                </div>
+                <div class="input-group">
+                    <label for="newState">State</label>
+                    <input type="text" id="newState" value="MI">
+                </div>
+                <div class="input-group">
+                    <label for="newZip">ZIP Code</label>
+                    <input type="text" id="newZip">
+                </div>
+                <div class="input-group">
+                    <label for="newNickname">Nickname (Optional)</label>
+                    <input type="text" id="newNickname">
+                </div>
+                <button class="btn btn-primary btn-full" id="createAddressBtn">Create Address</button>
+            </div>
+
+            <!-- Deleted Tab -->
+            <div class="tab-content" id="deleted-tab">
+                <div class="address-list" id="deletedList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="addStopModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Stop Along Route</h3>
+                <button class="close-modal" onclick="closeModal('addStopModal')">&times;</button>
+            </div>
+            <div id="suggestedStops"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="deleteConfirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Delete</h3>
+                <button class="close-modal" onclick="closeModal('deleteConfirmModal')">&times;</button>
+            </div>
+            <p style="margin-bottom: 16px;">Are you sure you want to delete this address? This action can be undone from the Deleted tab.</p>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                <button class="btn btn-secondary" onclick="closeModal('deleteConfirmModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initial data with 248 addresses
+        const INITIAL_ADDRESSES = [{"id":1,"name":"Capital Flooring Inc","address":"46969 West Rd, Wixom, MI 48393","lat":42.514855,"lng":-83.554748,"lastVisited":null,"nickname":""},{"id":2,"name":"Leslie McGwire & Associates","address":"4301 Orchard Lake Rd, West Bloomfield Township, MI 48323","lat":42.573075,"lng":-83.378656,"lastVisited":null,"nickname":""},{"id":3,"name":"Gumma Group","address":"7419 Middlebelt Rd # 4, West Bloomfield Township, MI 48322","lat":42.567566,"lng":-83.36703,"lastVisited":null,"nickname":""},{"id":4,"name":"DKI Demolition","address":"6775 Daly Rd Suite#101, West Bloomfield Township, MI 48322","lat":42.574496,"lng":-83.402292,"lastVisited":null,"nickname":""},{"id":5,"name":"Independence Commercial Construction, Inc.","address":"2635 Dixie Hwy, Waterford Township, MI 48328","lat":42.647494,"lng":-83.382597,"lastVisited":null,"nickname":""},{"id":6,"name":"Wolverine Stone Co","address":"27270 Gloede Dr, Warren, MI 48088","lat":42.506677,"lng":-83.012494,"lastVisited":null,"nickname":""},{"id":7,"name":"Wakely Associates","address":"30500 Van Dyke Ave, Warren, MI 48093","lat":42.495866,"lng":-83.003482,"lastVisited":null,"nickname":""},{"id":8,"name":"Villa Carpets, Inc","address":"30000 Ryan Rd, Warren, MI 48092","lat":42.522046,"lng":-83.007622,"lastVisited":null,"nickname":""},{"id":9,"name":"Son Shine Floor Covering","address":"31065 Ryan Rd, Warren, MI 48092","lat":42.503664,"lng":-83.000944,"lastVisited":null,"nickname":""},{"id":10,"name":"Ross & Barr Inc","address":"11800 E 9 Mile Rd, Warren, MI 48089","lat":42.50916,"lng":-83.027886,"lastVisited":null,"nickname":""},{"id":11,"name":"Motor City Carpet & Flooring","address":"23957 Ryan Rd, Warren, MI 48091","lat":42.513208,"lng":-83.024638,"lastVisited":null,"nickname":""},{"id":12,"name":"MGC Granite & Design","address":"14230 E 11 Mile Rd, Warren, MI 48089","lat":42.519006,"lng":-83.017046,"lastVisited":null,"nickname":""},{"id":13,"name":"Dapco Central Operations Office","address":"11020 E 9 Mile Rd, Warren, MI 48089","lat":42.502614,"lng":-83.005824,"lastVisited":null,"nickname":""},{"id":14,"name":"Creative Building & Remodeling","address":"26820 Dequindre Rd, Warren, MI 48091","lat":42.504969,"lng":-82.995082,"lastVisited":null,"nickname":""},{"id":15,"name":"Brencal Contractors Inc","address":"26079 Schoenherr Rd, Warren, MI 48089","lat":42.506604,"lng":-83.035148,"lastVisited":null,"nickname":""},{"id":16,"name":"Stonescape Supply","address":"4454 22 Mile Rd, Shelby Township, MI 48317","lat":42.675024,"lng":-83.028932,"lastVisited":null,"nickname":""},{"id":17,"name":"Beninati Custom Pools, Swim Spas and Hot Tubs","address":"6991 Auburn Rd, Utica, MI 48317","lat":42.629868,"lng":-83.023922,"lastVisited":null,"nickname":""},{"id":18,"name":"Zac Cruse Construction Company","address":"4150 Lincoln St, Detroit, MI 48208","lat":42.319856,"lng":-83.041344,"lastVisited":null,"nickname":""},{"id":19,"name":"Your Choice Flooring Inc","address":"1409 Allen Dr # E, Troy, MI 48083","lat":42.590863,"lng":-83.167036,"lastVisited":null,"nickname":""},{"id":20,"name":"Ruth Casper Design Studio","address":"1700 Stutz Dr # 102E, Troy, MI 48084","lat":42.619099,"lng":-83.136318,"lastVisited":null,"nickname":""},{"id":21,"name":"Quality Tile","address":"3331 Gerald Ave, Rochester Hills, MI 48307","lat":42.673726,"lng":-83.163736,"lastVisited":null,"nickname":""},{"id":22,"name":"PMP Marble & Granite","address":"1360 E Big Beaver Rd, Troy, MI 48083","lat":42.623788,"lng":-83.156958,"lastVisited":null,"nickname":""},{"id":23,"name":"Peter Basso Associates Inc","address":"5145 Livernois Rd #100, Troy, MI 48098","lat":42.594318,"lng":-83.149862,"lastVisited":null,"nickname":""},{"id":24,"name":"Office Express","address":"1280 E Big Beaver Rd, Troy, MI 48083","lat":42.599485,"lng":-83.164028,"lastVisited":null,"nickname":""},{"id":25,"name":"National Business Supply","address":"2595 Bellingham Rd, Troy, MI 48083","lat":42.615104,"lng":-83.156672,"lastVisited":null,"nickname":""},{"id":26,"name":"Mondrian Properties LLC.","address":"2113 Kohli Dr, Troy, MI 48083","lat":42.585919,"lng":-83.137668,"lastVisited":null,"nickname":""},{"id":27,"name":"M & N General Contracting LLC","address":"972 Rankin St, Troy, MI 48083","lat":42.60043,"lng":-83.150686,"lastVisited":null,"nickname":""},{"id":28,"name":"Michigan Multi-King Inc","address":"4897 Rochester Rd, Troy, MI 48085","lat":42.604851,"lng":-83.147946,"lastVisited":null,"nickname":""},{"id":29,"name":"Joseph Philip Craig Inc","address":"2025 W Long Lake Rd, Troy, MI 48098","lat":42.597326,"lng":-83.156804,"lastVisited":null,"nickname":""},{"id":30,"name":"Integrated Design Solutions","address":"1441 W Long Lake Rd #200, Troy, MI 48098","lat":42.597842,"lng":-83.161348,"lastVisited":null,"nickname":""},{"id":31,"name":"Gold Star Commercial, INC","address":"264 Executive Dr, Troy, MI 48083","lat":42.590944,"lng":-83.135832,"lastVisited":null,"nickname":""},{"id":32,"name":"Gio-Con","address":"2145 Crooks Rd #210, Troy, MI 48084","lat":42.618148,"lng":-83.143564,"lastVisited":null,"nickname":""},{"id":33,"name":"Gillete Brothers Pool & Spa","address":"392 Oliver, Troy, MI 48084","lat":42.606612,"lng":-83.15951,"lastVisited":null,"nickname":""},{"id":34,"name":"Fairview Construction","address":"1700 W Big Beaver Rd #120, Troy, MI 48084","lat":42.601949,"lng":-83.163648,"lastVisited":null,"nickname":""},{"id":35,"name":"Excel Floors, Inc","address":"1715 Larchwood Ave, Troy, MI 48083","lat":42.59918,"lng":-83.133672,"lastVisited":null,"nickname":""},{"id":36,"name":"Ehresman Architects","address":"801 W Big Beaver Rd #250, Troy, MI 48084","lat":42.603049,"lng":-83.147692,"lastVisited":null,"nickname":""},{"id":37,"name":"Cutting Edge Stonecraft, Inc.","address":"24420 Indoplex Cir, Farmington Hills, MI 48335","lat":42.501426,"lng":-83.353388,"lastVisited":null,"nickname":""},{"id":38,"name":"Continental Interiors Inc","address":"1210 E Maple Rd, Troy, MI 48083","lat":42.589742,"lng":-83.162024,"lastVisited":null,"nickname":""},{"id":39,"name":"BEI Architects","address":"1333 Rochester Rd, Troy, MI 48083","lat":42.59968,"lng":-83.143254,"lastVisited":null,"nickname":""},{"id":40,"name":"Eldorado Tile & Marble","address":"6506 Cotter Ave, Sterling Heights, MI 48314","lat":42.575868,"lng":-83.01706,"lastVisited":null,"nickname":""},{"id":41,"name":"Stone Warehouse USA - Michigan","address":"7235 19 Mile Rd, Sterling Heights, MI 48314","lat":42.580482,"lng":-83.023456,"lastVisited":null,"nickname":""},{"id":42,"name":"PMS Brick Pavers We're The Guys","address":"5540 Bridgewood Dr, Sterling Heights, MI 48310","lat":42.587196,"lng":-83.030298,"lastVisited":null,"nickname":""},{"id":43,"name":"Majestic Home Solutions LLC","address":"42886 Mound Rd, Sterling Heights, MI 48314","lat":42.579368,"lng":-83.046298,"lastVisited":null,"nickname":""},{"id":44,"name":"Floorz Supplies Plus INC","address":"34832 Mound Rd, Sterling Heights, MI 48310","lat":42.587612,"lng":-83.042134,"lastVisited":null,"nickname":""},{"id":45,"name":"Floor 4 Life","address":"34800 Mound Rd, Sterling Heights, MI 48310","lat":42.575532,"lng":-83.031092,"lastVisited":null,"nickname":""},{"id":46,"name":"Eastside Tile And Marble","address":"42700 Mound Rd, Sterling Heights, MI 48314","lat":42.589936,"lng":-83.018144,"lastVisited":null,"nickname":""},{"id":47,"name":"Great Lakes Tile & Contracting","address":"42730 Mound Rd, Sterling Heights, MI 48314","lat":42.589856,"lng":-83.03889,"lastVisited":null,"nickname":""},{"id":48,"name":"DAS Architects","address":"7341 Triangle Dr, Sterling Heights, MI 48314","lat":42.582124,"lng":-83.02743,"lastVisited":null,"nickname":""},{"id":49,"name":"The Cabinet Shoppe","address":"32303 Harper Ave, St Clair Shores, MI 48082","lat":42.511076,"lng":-82.908014,"lastVisited":null,"nickname":""},{"id":50,"name":"Woodmaster Kitchens of Michigan","address":"24420 Harper Ave, St Clair Shores, MI 48080","lat":42.495536,"lng":-82.894486,"lastVisited":null,"nickname":""},{"id":51,"name":"Red Baron Enterprises","address":"20315 E 9 Mile Rd, St Clair Shores, MI 48080","lat":42.495692,"lng":-82.88873,"lastVisited":null,"nickname":""},{"id":52,"name":"Rabaut's Interiors","address":"19513 Mack Ave, Grosse Pointe Woods, MI 48236","lat":42.452052,"lng":-82.91113,"lastVisited":null,"nickname":""},{"id":53,"name":"North American Construction Enterprises, LLC","address":"22920 E Industrial Dr, St Clair Shores, MI 48080","lat":42.502866,"lng":-82.893258,"lastVisited":null,"nickname":""},{"id":54,"name":"Arkay-Walker Paint and Interior Design","address":"27110 Harper Ave, St Clair Shores, MI 48081","lat":42.494558,"lng":-82.889868,"lastVisited":null,"nickname":""},{"id":55,"name":"ZeinaDesigns","address":"29145 Telegraph Rd, Southfield, MI 48034","lat":42.485054,"lng":-83.235386,"lastVisited":null,"nickname":""},{"id":56,"name":"Lockwood Companies","address":"27777 Franklin Rd #1410, Southfield, MI 48034","lat":42.471974,"lng":-83.240074,"lastVisited":null,"nickname":""},{"id":57,"name":"Land Design Studio","address":"18161 13 Mile Rd # B4, Southfield, MI 48076","lat":42.484476,"lng":-83.221164,"lastVisited":null,"nickname":""},{"id":58,"name":"GREENWORKS Studio","address":"28411 Northwestern Hwy #320, Southfield, MI 48034","lat":42.482246,"lng":-83.232564,"lastVisited":null,"nickname":""},{"id":59,"name":"Tableau","address":"50215 Schoenherr Rd, Shelby Township, MI 48315","lat":42.667716,"lng":-83.047266,"lastVisited":null,"nickname":""},{"id":60,"name":"Szczesny Floor Covering","address":"14240 Industrial Center Dr, Shelby Township, MI 48315","lat":42.680062,"lng":-83.032082,"lastVisited":null,"nickname":""},{"id":61,"name":"Shelby Floor and Tile","address":"46511 Van Dyke Ave, Shelby Township, MI 48317","lat":42.686926,"lng":-83.04972,"lastVisited":null,"nickname":""},{"id":62,"name":"J M P Design & Build Inc.","address":"51456 Oro Rd, Shelby Township, MI 48315","lat":42.688794,"lng":-83.02968,"lastVisited":null,"nickname":""},{"id":63,"name":"Bobak Construction LLC","address":"54441 Arrowhead Dr, Shelby Township, MI 48315","lat":42.680214,"lng":-83.053268,"lastVisited":null,"nickname":""},{"id":64,"name":"Frank Salamone","address":"48701 Hayes Rd, Shelby Township, MI 48315","lat":42.680254,"lng":-83.022982,"lastVisited":null,"nickname":""},{"id":65,"name":"Anderson, Eckstein & Westrick, Inc.","address":"51301 Schoenherr Rd, Shelby Township, MI 48315","lat":42.663716,"lng":-83.050256,"lastVisited":null,"nickname":""},{"id":66,"name":"Nu-Way Kitchen & Bath","address":"5227 Auburn Rd, Shelby Township, MI 48317","lat":42.682622,"lng":-83.040348,"lastVisited":null,"nickname":""},{"id":67,"name":"Xstyles bath+more","address":"4812 Delemere Ave, Royal Oak, MI 48076","lat":42.503992,"lng":-83.141424,"lastVisited":null,"nickname":""},{"id":68,"name":"Wightman - Royal Oak","address":"306 S Washington Ave Suite 200, Royal Oak, MI 48067","lat":42.499466,"lng":-83.132782,"lastVisited":null,"nickname":""},{"id":69,"name":"Whiski Kitchen Design Studio","address":"1201 N Main St, Royal Oak, MI 48067","lat":42.509028,"lng":-83.152786,"lastVisited":null,"nickname":""},{"id":70,"name":"Von Staden Architects","address":"504 S Washington Ave, Royal Oak, MI 48067","lat":42.498542,"lng":-83.146098,"lastVisited":null,"nickname":""},{"id":71,"name":"TVI Inc.","address":"28966 Woodward Ave, Royal Oak, MI 48067","lat":42.493436,"lng":-83.154298,"lastVisited":null,"nickname":""},{"id":72,"name":"Space Care Interiors","address":"210 W 6th St, Royal Oak, MI 48067","lat":42.496566,"lng":-83.149388,"lastVisited":null,"nickname":""},{"id":73,"name":"Shelter Design Studio","address":"104 W 4th St #303, Royal Oak, MI 48067","lat":42.49697,"lng":-83.156274,"lastVisited":null,"nickname":""},{"id":74,"name":"Richard Ross Designs","address":"2051 Villa Rd #104, Birmingham, MI 48009","lat":42.540474,"lng":-83.219418,"lastVisited":null,"nickname":""},{"id":75,"name":"R J Laney Design","address":"4535 Fernlee Ave, Royal Oak, MI 48073","lat":42.518758,"lng":-83.142846,"lastVisited":null,"nickname":""},{"id":76,"name":"PARTNR HAUS Commercial Interiors","address":"2120 E 11 Mile Rd, Royal Oak, MI 48067","lat":42.491054,"lng":-83.149654,"lastVisited":null,"nickname":""},{"id":77,"name":"Mosher Dolan","address":"2725 Nakota Rd, Royal Oak, MI 48073","lat":42.49829,"lng":-83.143346,"lastVisited":null,"nickname":""},{"id":78,"name":"Moiseev-Gordon & Associates Inc","address":"4351 Delemere Ct, Royal Oak, MI 48073","lat":42.519914,"lng":-83.155698,"lastVisited":null,"nickname":""},{"id":79,"name":"Live Well Custom Homes","address":"626 E 4th St, Royal Oak, MI 48067","lat":42.495682,"lng":-83.144638,"lastVisited":null,"nickname":""},{"id":80,"name":"Krieger Klatt Architects","address":"400 E Lincoln Ave, Royal Oak, MI 48067","lat":42.50809,"lng":-83.159538,"lastVisited":null,"nickname":""},{"id":81,"name":"Jeff Dawkins . Architect","address":"2565 W Maple Rd #101, Troy, MI 48084","lat":42.605164,"lng":-83.149806,"lastVisited":null,"nickname":""},{"id":82,"name":"italmoda Modern Furniture","address":"950 W Maple Rd, Troy, MI 48084","lat":42.608132,"lng":-83.136402,"lastVisited":null,"nickname":""},{"id":83,"name":"ISCG - Haworth Dealer","address":"612 N Main St, Royal Oak, MI 48067","lat":42.517438,"lng":-83.154296,"lastVisited":null,"nickname":""},{"id":84,"name":"GMB","address":"1041 S Main St #200, Royal Oak, MI 48067","lat":42.491234,"lng":-83.14668,"lastVisited":null,"nickname":""},{"id":85,"name":"G H Forbes Associates","address":"816 E 4th St, Royal Oak, MI 48067","lat":42.500024,"lng":-83.14932,"lastVisited":null,"nickname":""},{"id":86,"name":"Executive Kitchens, Inc","address":"32314 Woodward Ave, Royal Oak, MI 48073","lat":42.503582,"lng":-83.15341,"lastVisited":null,"nickname":""},{"id":87,"name":"Detroit Build, Inc.","address":"1201 N Main St, Royal Oak, MI 48067","lat":42.493046,"lng":-83.137398,"lastVisited":null,"nickname":""},{"id":88,"name":"D MET studio architecture and design","address":"832 W 11 Mile Rd, Royal Oak, MI 48067","lat":42.52059,"lng":-83.134594,"lastVisited":null,"nickname":""},{"id":89,"name":"Comprehensive Design Group","address":"628 E Parent Ave #103, Royal Oak, MI 48067","lat":42.514838,"lng":-83.131828,"lastVisited":null,"nickname":""},{"id":90,"name":"Building Detail","address":"1600 Rochester Rd, Royal Oak, MI 48067","lat":42.495064,"lng":-83.135698,"lastVisited":null,"nickname":""},{"id":91,"name":"Bourlier's Barbecue and Fireplace Inc.","address":"32128 Woodward Ave, Royal Oak, MI 48073","lat":42.501876,"lng":-83.145318,"lastVisited":null,"nickname":""},{"id":92,"name":"Art-Harrison Interior Design","address":"4339 Delemere Blvd, Royal Oak, MI 48073","lat":42.520386,"lng":-83.13838,"lastVisited":null,"nickname":""},{"id":93,"name":"Anderson-Miller","address":"123 S Main St #230, Royal Oak, MI 48067","lat":42.489966,"lng":-83.146754,"lastVisited":null,"nickname":""},{"id":94,"name":"Shores Tile Co","address":"29975 Little Mack Ave, Roseville, MI 48066","lat":42.509556,"lng":-82.939594,"lastVisited":null,"nickname":""},{"id":95,"name":"Shock Brothers Floor Covering","address":"20320 Cornillie Dr, Roseville, MI 48066","lat":42.478764,"lng":-82.940218,"lastVisited":null,"nickname":""},{"id":96,"name":"Serra-Marko & Associates","address":"1055 E South Blvd, Rochester Hills, MI 48307","lat":42.646486,"lng":-83.167426,"lastVisited":null,"nickname":""},{"id":97,"name":"Perfect Floors","address":"1015 John R Rd, Rochester Hills, MI 48307","lat":42.661266,"lng":-83.148016,"lastVisited":null,"nickname":""},{"id":98,"name":"Bolyard Lumber & Design","address":"3770 S Rochester Rd, Rochester Hills, MI 48307","lat":42.660466,"lng":-83.15791,"lastVisited":null,"nickname":""},{"id":99,"name":"Mercury Project","address":"1806 Rochester Industrial Dr #200, Rochester Hills, MI 48309","lat":42.652322,"lng":-83.129928,"lastVisited":null,"nickname":""},{"id":100,"name":"Luxury Tile & Marble Co","address":"3675 W Auburn Rd, Rochester Hills, MI 48309","lat":42.658946,"lng":-83.155934,"lastVisited":null,"nickname":""},{"id":101,"name":"L+A Architects","address":"441 S Livernois Rd #265, Rochester Hills, MI 48307","lat":42.660568,"lng":-83.160032,"lastVisited":null,"nickname":""},{"id":102,"name":"EEI Global","address":"1601 W Hamlin Rd, Rochester Hills, MI 48309","lat":42.671684,"lng":-83.160314,"lastVisited":null,"nickname":""},{"id":103,"name":"Design by Choice LLC","address":"1700 Stutz Dr #104A, Troy, MI 48084","lat":42.595584,"lng":-83.158804,"lastVisited":null,"nickname":""},{"id":104,"name":"D'Anna Associates","address":"1055 E South Blvd #200, Rochester Hills, MI 48307","lat":42.654832,"lng":-83.160226,"lastVisited":null,"nickname":""},{"id":105,"name":"Spire Design Group","address":"115 E 4th St, Rochester, MI 48307","lat":42.684372,"lng":-83.133348,"lastVisited":null,"nickname":""},{"id":106,"name":"Niagara Murano LLC","address":"2215 Cole St, Birmingham, MI 48009","lat":42.548866,"lng":-83.21821,"lastVisited":null,"nickname":""},{"id":107,"name":"LoChirco Custom Homes","address":"202 Walnut Blvd Suite B, Rochester, MI 48307","lat":42.687718,"lng":-83.126542,"lastVisited":null,"nickname":""},{"id":108,"name":"Kendal & Company","address":"1429 N Rochester Rd, Rochester Hills, MI 48307","lat":42.664062,"lng":-83.156094,"lastVisited":null,"nickname":""},{"id":109,"name":"French Associates","address":"236 Mill St, Rochester, MI 48307","lat":42.672692,"lng":-83.126728,"lastVisited":null,"nickname":""},{"id":110,"name":"DMJ Interiors","address":"312 East St, Rochester, MI 48307","lat":42.686524,"lng":-83.137488,"lastVisited":null,"nickname":""},{"id":111,"name":"Dillman & Upton","address":"607 Woodward Ave, Rochester, MI 48307","lat":42.688854,"lng":-83.130996,"lastVisited":null,"nickname":""},{"id":112,"name":"Auger Klein Aller Architects","address":"303 E 3rd St #100, Rochester, MI 48307","lat":42.687858,"lng":-83.124808,"lastVisited":null,"nickname":""},{"id":113,"name":"TDG Architects","address":"79 Oakland Ave, Pontiac, MI 48342","lat":42.632044,"lng":-83.297586,"lastVisited":null,"nickname":""},{"id":114,"name":"Studio 5","address":"40 W Howard St, Pontiac, MI 48342","lat":42.638044,"lng":-83.285028,"lastVisited":null,"nickname":""},{"id":115,"name":"Heller & Associates","address":"7 S Perry St, Pontiac, MI 48342","lat":42.64782,"lng":-83.30275,"lastVisited":null,"nickname":""},{"id":116,"name":"Sage Home Décor","address":"795 S Lapeer Rd, Oxford, MI 48371","lat":42.834054,"lng":-83.272364,"lastVisited":null,"nickname":""},{"id":117,"name":"All American Floors","address":"1772 S Ortonville Rd, Ortonville, MI 48462","lat":42.848032,"lng":-83.421754,"lastVisited":null,"nickname":""},{"id":118,"name":"PCI-Dailey Company","address":"21717 Republic Ave, Oak Park, MI 48237","lat":42.461684,"lng":-83.191532,"lastVisited":null,"nickname":""},{"id":119,"name":"Alexandria Interiors LLC","address":"43155 Main St, Novi, MI 48375","lat":42.478944,"lng":-83.477766,"lastVisited":null,"nickname":""},{"id":120,"name":"Vistal Homes","address":"46870 W Seven Mile Rd, Northville, MI 48167","lat":42.416794,"lng":-83.466582,"lastVisited":null,"nickname":""},{"id":121,"name":"Martone Design Studio","address":"120 W Main St, Northville, MI 48167","lat":42.421736,"lng":-83.492292,"lastVisited":null,"nickname":""},{"id":122,"name":"GTR Companies LLC","address":"65 Macomb Pl, Mt Clemens, MI 48043","lat":42.600324,"lng":-82.867282,"lastVisited":null,"nickname":""},{"id":123,"name":"Partners in Architecture, PLC","address":"65 Market St #200, Mt Clemens, MI 48043","lat":42.59502,"lng":-82.878456,"lastVisited":null,"nickname":""},{"id":124,"name":"Blackstock Alessandri Associates Llc","address":"70 Macomb Pl Suite 220, Mt Clemens, MI 48043","lat":42.609628,"lng":-82.867944,"lastVisited":null,"nickname":""},{"id":125,"name":"Innovative Corporation Int","address":"32384 Edward Ave, Madison Heights, MI 48071","lat":42.521,"lng":-83.092548,"lastVisited":null,"nickname":""},{"id":126,"name":"Silva Custom Design LLC","address":"515 E 10 Mile Rd, Madison Heights, MI 48071","lat":42.518692,"lng":-83.096636,"lastVisited":null,"nickname":""},{"id":127,"name":"NCS Construction Services LLC","address":"876 Horace Brown Dr, Madison Heights, MI 48071","lat":42.508694,"lng":-83.103154,"lastVisited":null,"nickname":""},{"id":128,"name":"Namou Hotel Group","address":"31100 Stephenson Hwy, Madison Heights, MI 48071","lat":42.520026,"lng":-83.111866,"lastVisited":null,"nickname":""},{"id":129,"name":"Kitchen & Bath By Rite-Way","address":"32090 John R Rd, Madison Heights, MI 48071","lat":42.511516,"lng":-83.097436,"lastVisited":null,"nickname":""},{"id":130,"name":"Design Fabrications (DFab)","address":"1100 E Mandoline Ave suite a, Madison Heights, MI 48071","lat":42.508914,"lng":-83.112964,"lastVisited":null,"nickname":""},{"id":131,"name":"Heritage Oaks","address":"51194 Romeo Plank Rd #453, Macomb, MI 48042","lat":42.676254,"lng":-82.935146,"lastVisited":null,"nickname":""},{"id":132,"name":"Quicken Stones LLC","address":"44884 Heydenreich Rd, Clinton Township, MI 48038","lat":42.671748,"lng":-82.935548,"lastVisited":null,"nickname":""},{"id":133,"name":"Musante Tile","address":"48895 Fairchild Rd, Macomb, MI 48042","lat":42.677858,"lng":-82.919396,"lastVisited":null,"nickname":""},{"id":134,"name":"Hubert Contracting LLC","address":"51410 Milano Dr, Macomb, MI 48042","lat":42.687684,"lng":-82.93485,"lastVisited":null,"nickname":""},{"id":135,"name":"Cwc Finished Basements","address":"23035 Angel Park Dr, Macomb, MI 48042","lat":42.689546,"lng":-82.919976,"lastVisited":null,"nickname":""},{"id":136,"name":"Blue Mountain Construction Group","address":"20371 Hall Rd, Macomb, MI 48044","lat":42.663738,"lng":-82.947056,"lastVisited":null,"nickname":""},{"id":137,"name":"SAA Architects","address":"214 S Broadway St, Lake Orion, MI 48362","lat":42.796336,"lng":-83.251276,"lastVisited":null,"nickname":""},{"id":138,"name":"AV Design Kitchen + Bath","address":"169w Clarkston Rd Suite 100, Orion Township, MI 48362","lat":42.755938,"lng":-83.244534,"lastVisited":null,"nickname":""},{"id":139,"name":"Stellar Building and Development","address":"24410 John R Rd, Hazel Park, MI 48030","lat":42.455024,"lng":-83.110298,"lastVisited":null,"nickname":""},{"id":140,"name":"Designstruct Inc.","address":"23617 John R Rd, Hazel Park, MI 48030","lat":42.473568,"lng":-83.09811,"lastVisited":null,"nickname":""},{"id":141,"name":"Continental Contracting Co., LLC","address":"23450 Telegraph Rd, Southfield, MI 48033","lat":42.472686,"lng":-83.21845,"lastVisited":null,"nickname":""},{"id":142,"name":"Omega Floors","address":"35370 Union Lake Rd, Harrison Township, MI 48045","lat":42.589224,"lng":-82.830596,"lastVisited":null,"nickname":""},{"id":143,"name":"American Community Developers","address":"20250 Harper Ave, Harper Woods, MI 48225","lat":42.450182,"lng":-82.926904,"lastVisited":null,"nickname":""},{"id":144,"name":"Steven C Flum Inc","address":"3105 Holbrook, Hamtramck, MI 48212","lat":42.407372,"lng":-83.06205,"lastVisited":null,"nickname":""},{"id":145,"name":"Nitsas Interiors","address":"20445 Mack Ave, Grosse Pointe Woods, MI 48236","lat":42.442472,"lng":-82.916296,"lastVisited":null,"nickname":""},{"id":146,"name":"Ann-Marie Anton","address":"1835 Fleetwood Dr, Grosse Pointe Woods, MI 48236","lat":42.451994,"lng":-82.906586,"lastVisited":null,"nickname":""},{"id":147,"name":"Decor and More Design Studio","address":"319 Fisher Rd, Grosse Pointe, MI 48230","lat":42.394796,"lng":-82.903966,"lastVisited":null,"nickname":""},{"id":148,"name":"Diane Woolsey Interiors LLC","address":"86 Kercheval Ave, Grosse Pointe Farms, MI 48236","lat":42.408876,"lng":-82.901336,"lastVisited":null,"nickname":""},{"id":149,"name":"Russo Bennett Associates","address":"34517 Utica Rd, Fraser, MI 48026","lat":42.552456,"lng":-82.943,"lastVisited":null,"nickname":""},{"id":150,"name":"Rapid Recovery Service","address":"18377 E 14 Mile Rd, Fraser, MI 48026","lat":42.545054,"lng":-82.93942,"lastVisited":null,"nickname":""},{"id":151,"name":"32205 Groesbeck Hwy","address":"32205 Groesbeck Hwy, Fraser, MI 48026","lat":42.544034,"lng":-82.935628,"lastVisited":null,"nickname":""},{"id":152,"name":"CONSTRUCTEAM","address":"31780 Groesbeck Hwy, Fraser, MI 48026","lat":42.529914,"lng":-82.961318,"lastVisited":null,"nickname":""},{"id":153,"name":"Zoyes Creative - Ferndale","address":"1280 Hilton Rd, Ferndale, MI 48220","lat":42.453048,"lng":-83.143566,"lastVisited":null,"nickname":""},{"id":154,"name":"Zoyes Creative - Brand Studio","address":"2111 Woodward Ave Suite 400, Detroit, MI 48201","lat":42.348046,"lng":-83.057274,"lastVisited":null,"nickname":""},{"id":155,"name":"United Building Service Co","address":"2870 Hilton Rd, Ferndale, MI 48220","lat":42.46181,"lng":-83.136622,"lastVisited":null,"nickname":""},{"id":156,"name":"Towers Interior Group","address":"31500 Northwestern Hwy, Farmington Hills, MI 48334","lat":42.500048,"lng":-83.380766,"lastVisited":null,"nickname":""},{"id":157,"name":"Northern Equities Group","address":"39000 Country Club Dr, Farmington Hills, MI 48331","lat":42.510654,"lng":-83.360862,"lastVisited":null,"nickname":""},{"id":158,"name":"MFG Interiors","address":"39255 Country Club Dr, Farmington Hills, MI 48331","lat":42.487648,"lng":-83.361566,"lastVisited":null,"nickname":""},{"id":159,"name":"Interior Image","address":"37680 Hills Tech Dr, Farmington Hills, MI 48331","lat":42.488166,"lng":-83.360904,"lastVisited":null,"nickname":""},{"id":160,"name":"Waldorf Floors LLC","address":"24798 Crestview, Farmington Hills, MI 48335","lat":42.492964,"lng":-83.3616,"lastVisited":null,"nickname":""},{"id":161,"name":"Empire Tile & Marble Co.","address":"17255 Stephens Rd, Eastpointe, MI 48021","lat":42.472332,"lng":-82.943604,"lastVisited":null,"nickname":""},{"id":162,"name":"Sterling Group","address":"Fort Washington Plaza, 333 W Fort St #1350, Detroit, MI 48226","lat":42.316734,"lng":-83.052254,"lastVisited":null,"nickname":""},{"id":163,"name":"Scales & Associates Inc","address":"28 W Adams Ave # 1100, Detroit, MI 48226","lat":42.337748,"lng":-83.064754,"lastVisited":null,"nickname":""},{"id":164,"name":"RVSN Studios","address":"300 Riverfront Dr, Detroit, MI 48226","lat":42.324188,"lng":-83.046964,"lastVisited":null,"nickname":""},{"id":165,"name":"Resendes Design Group","address":"7451 3rd Ave, Detroit, MI 48202","lat":42.352226,"lng":-83.055026,"lastVisited":null,"nickname":""},{"id":166,"name":"Redbird Detroit","address":"4474 3rd Ave, Detroit, MI 48201","lat":42.341302,"lng":-83.056338,"lastVisited":null,"nickname":""},{"id":167,"name":"Populous","address":"19 Clifford St Suite 08-101, Detroit, MI 48226","lat":42.327362,"lng":-83.061034,"lastVisited":null,"nickname":""},{"id":168,"name":"Pophouse","address":"1150 Griswold St, Detroit, MI 48226","lat":42.340426,"lng":-83.051904,"lastVisited":null,"nickname":""},{"id":169,"name":"NXT Design","address":"1420 Washington Blvd #301, Detroit, MI 48226","lat":42.33516,"lng":-83.04902,"lastVisited":null,"nickname":""},{"id":170,"name":"NORR","address":"150 W Jefferson Ave Suite 1300, Detroit, MI 48226","lat":42.340426,"lng":-83.048738,"lastVisited":null,"nickname":""},{"id":171,"name":"M1DTW Architects","address":"1948 Division St, Detroit, MI 48207","lat":42.344756,"lng":-83.046802,"lastVisited":null,"nickname":""},{"id":172,"name":"Las Vegas Stone Flooring Inc","address":"11343 Schaefer Hwy, Detroit, MI 48227","lat":42.344296,"lng":-83.04742,"lastVisited":null,"nickname":""},{"id":173,"name":"Infuz Architects","address":"1451 Bagley St Suite 7, Detroit, MI 48216","lat":42.341564,"lng":-83.048798,"lastVisited":null,"nickname":""},{"id":174,"name":"Harris Design Group","address":"15 E Kirby St, Detroit, MI 48202","lat":42.321476,"lng":-83.045578,"lastVisited":null,"nickname":""},{"id":175,"name":"Hamilton Anderson Associates","address":"1435 Randolph Street #200, Detroit, MI 48226","lat":42.33502,"lng":-83.046994,"lastVisited":null,"nickname":""},{"id":176,"name":"Gensler","address":"1265 Griswold St, Detroit, MI 48226","lat":42.318824,"lng":-83.044484,"lastVisited":null,"nickname":""},{"id":177,"name":"Ferlito Group","address":"440 Selden St, Detroit, MI 48201","lat":42.322636,"lng":-83.046452,"lastVisited":null,"nickname":""},{"id":178,"name":"Et Al Collaborative of Detroit","address":"2020 14th St, Detroit, MI 48216","lat":42.343154,"lng":-83.061536,"lastVisited":null,"nickname":""},{"id":179,"name":"Drinks Design","address":"1051 Bellevue St, Detroit, MI 48207","lat":42.347362,"lng":-83.050908,"lastVisited":null,"nickname":""},{"id":180,"name":"Bedrock","address":"630 Woodward Ave, Detroit, MI 48226","lat":42.33829,"lng":-83.042074,"lastVisited":null,"nickname":""},{"id":181,"name":"Archive Design Studio","address":"615 Griswold St #916, Detroit, MI 48226","lat":42.323972,"lng":-83.04986,"lastVisited":null,"nickname":""},{"id":182,"name":"Albert Kahn Associates, Inc.","address":"Fisher Bldg, 3011 W Grand Blvd #1800, Detroit, MI 48202","lat":42.338016,"lng":-83.058706,"lastVisited":null,"nickname":""},{"id":183,"name":"Winton Flooring and Design","address":"8348 Richardson Rd, Commerce Township, MI 48382","lat":42.584418,"lng":-83.476706,"lastVisited":null,"nickname":""},{"id":184,"name":"Ultra Floors, Inc.","address":"40210 Hayes Rd, Clinton Township, MI 48038","lat":42.576436,"lng":-82.922696,"lastVisited":null,"nickname":""},{"id":185,"name":"SDA Architects","address":"42490 Garfield Rd Suite 204, Clinton Township, MI 48038","lat":42.580882,"lng":-82.933092,"lastVisited":null,"nickname":""},{"id":186,"name":"SBW Architects LLC","address":"36358 Garfield Rd, Clinton Township, MI 48035","lat":42.580224,"lng":-82.911516,"lastVisited":null,"nickname":""},{"id":187,"name":"Leonard C Carnaghi Inc","address":"24388 Sorrentino Ct, Clinton Township, MI 48035","lat":42.604258,"lng":-82.928084,"lastVisited":null,"nickname":""},{"id":188,"name":"Kulbacki Inc","address":"35480 Forton Ct, Clinton Township, MI 48035","lat":42.589534,"lng":-82.932532,"lastVisited":null,"nickname":""},{"id":189,"name":"Gable and Company","address":"39103 Garfield Rd, Clinton Township, MI 48038","lat":42.592268,"lng":-82.930148,"lastVisited":null,"nickname":""},{"id":190,"name":"Innoative Engineered Solutions","address":"17001 19 Mile Rd, Clinton Township, MI 48038","lat":42.59341,"lng":-82.910862,"lastVisited":null,"nickname":""},{"id":191,"name":"Complete Kitchen Design","address":"33827 Harper Ave, Clinton Township, MI 48035","lat":42.578856,"lng":-82.932948,"lastVisited":null,"nickname":""},{"id":192,"name":"Cabinets by Cantu","address":"44930 Vic Wertz Dr, Clinton Township, MI 48036","lat":42.577634,"lng":-82.93278,"lastVisited":null,"nickname":""},{"id":193,"name":"Advanced Landscape & Builders Supply Co.","address":"890 Rochester Rd, Clawson, MI 48017","lat":42.541042,"lng":-83.155278,"lastVisited":null,"nickname":""},{"id":194,"name":"Studio Fraifogl","address":"6825 Dixie Hwy, Village of Clarkston, MI 48346","lat":42.727458,"lng":-83.412014,"lastVisited":null,"nickname":""},{"id":195,"name":"Chris Morgan and Associates","address":"4435 Newcastle Dr, Village of Clarkston, MI 48348","lat":42.732914,"lng":-83.430688,"lastVisited":null,"nickname":""},{"id":196,"name":"Window PlusHome Pro USA","address":"6490 E 10 Mile Rd, Center Line, MI 48015","lat":42.485906,"lng":-83.031314,"lastVisited":null,"nickname":""},{"id":197,"name":"Quarry Gardens","address":"9376 Marine City Hwy, Casco, MI 48064","lat":42.741066,"lng":-82.647394,"lastVisited":null,"nickname":""},{"id":198,"name":"Advance Tile & Marble Inc - Tile Installation with Professional Installers","address":"3250 Church Rd, Casco, MI 48064","lat":42.772802,"lng":-82.626398,"lastVisited":null,"nickname":""},{"id":199,"name":"MWHS","address":"330 Enterprise Ct, Bloomfield Township, MI 48302","lat":42.569654,"lng":-83.256126,"lastVisited":null,"nickname":""},{"id":200,"name":"SLS Designs Inc","address":"43700 Woodward Ave, Bloomfield Township, MI 48302","lat":42.591254,"lng":-83.254612,"lastVisited":null,"nickname":""},{"id":201,"name":"Rariden Schumacher Mio & Co","address":"35980 Woodward Ave #150, Bloomfield Hills, MI 48304","lat":42.586332,"lng":-83.22988,"lastVisited":null,"nickname":""},{"id":202,"name":"Penske Automotive Group, Inc.","address":"2555 S Telegraph Rd, Bloomfield Hills, MI 48302","lat":42.590054,"lng":-83.236388,"lastVisited":null,"nickname":""},{"id":203,"name":"Marusich Architecture","address":"36880 Woodward Ave, Bloomfield Hills, MI 48304","lat":42.578558,"lng":-83.23889,"lastVisited":null,"nickname":""},{"id":204,"name":"Kojaian Management Corporation","address":"39400 Woodward Ave #250, Bloomfield Hills, MI 48304","lat":42.580532,"lng":-83.239634,"lastVisited":null,"nickname":""},{"id":205,"name":"Hunter Roberts Homes","address":"36800 Woodward Ave #200, Bloomfield Hills, MI 48304","lat":42.58751,"lng":-83.233808,"lastVisited":null,"nickname":""},{"id":206,"name":"Edward Rose & Sons","address":"38525 Woodward Ave, Bloomfield Hills, MI 48304","lat":42.583778,"lng":-83.232158,"lastVisited":null,"nickname":""},{"id":207,"name":"Dokan Construction","address":"42690 Woodward Ave, Bloomfield Hills, MI 48304","lat":42.593122,"lng":-83.259482,"lastVisited":null,"nickname":""},{"id":208,"name":"Contour Companies","address":"40950 Woodward Ave #300, Bloomfield Hills, MI 48304","lat":42.584968,"lng":-83.233808,"lastVisited":null,"nickname":""},{"id":209,"name":"McLeod Carpet One Floor & Home","address":"42598 Woodward Ave, Bloomfield Hills, MI 48304","lat":42.590612,"lng":-83.240978,"lastVisited":null,"nickname":""},{"id":210,"name":"111 S Old Woodward Ave","address":"111 S Old Woodward Ave, Birmingham, MI 48009","lat":42.551122,"lng":-83.218976,"lastVisited":null,"nickname":""},{"id":211,"name":"JSK Design","address":"31333 Southfield Rd, Beverly Hills, MI 48025","lat":42.521816,"lng":-83.239134,"lastVisited":null,"nickname":""},{"id":212,"name":"Saroki Architecture","address":"430 N Old Woodward Ave, Birmingham, MI 48009","lat":42.544952,"lng":-83.204458,"lastVisited":null,"nickname":""},{"id":213,"name":"Sanda Johnstone Design Association","address":"950 E Maple Rd, Birmingham, MI 48009","lat":42.535396,"lng":-83.212564,"lastVisited":null,"nickname":""},{"id":214,"name":"Ron & Roman LLC","address":"275 E Frank St, Birmingham, MI 48009","lat":42.537658,"lng":-83.200802,"lastVisited":null,"nickname":""},{"id":215,"name":"Posh Interior Studios","address":"107 Townsend St, Birmingham, MI 48009","lat":42.538662,"lng":-83.212498,"lastVisited":null,"nickname":""},{"id":216,"name":"Pazzi Inc","address":"395 E Maple Rd, Birmingham, MI 48009","lat":42.546322,"lng":-83.213792,"lastVisited":null,"nickname":""},{"id":217,"name":"NH Ziegelman Architects LLC","address":"800 N Old Woodward Ave, Birmingham, MI 48009","lat":42.547506,"lng":-83.225076,"lastVisited":null,"nickname":""},{"id":218,"name":"Michael Willoughby & Associates-Architects","address":"880 S Old Woodward Ave #210, Birmingham, MI 48009","lat":42.540948,"lng":-83.204052,"lastVisited":null,"nickname":""},{"id":219,"name":"Merien Daka Design Group","address":"187 S Old Woodward Ave # 250, Birmingham, MI 48009","lat":42.55588,"lng":-83.215662,"lastVisited":null,"nickname":""},{"id":220,"name":"Meg Corley Interiors","address":"2051 Villa Rd #105, Birmingham, MI 48009","lat":42.55353,"lng":-83.208938,"lastVisited":null,"nickname":""},{"id":221,"name":"McIntosh Poris Architects","address":"36801 Woodward Ave, Birmingham, MI 48009","lat":42.540348,"lng":-83.21785,"lastVisited":null,"nickname":""},{"id":222,"name":"Marianne Jones Interior Design","address":"2003 Cole St, Birmingham, MI 48009","lat":42.545588,"lng":-83.209946,"lastVisited":null,"nickname":""},{"id":223,"name":"Luckenbach Ziegelman Architects","address":"555 S Old Woodward Ave Suite 27L, Birmingham, MI 48009","lat":42.557208,"lng":-83.224312,"lastVisited":null,"nickname":""},{"id":224,"name":"Kevin Hart Associates","address":"405 S Eton St, Birmingham, MI 48009","lat":42.551838,"lng":-83.205464,"lastVisited":null,"nickname":""},{"id":225,"name":"Jeffrey King Interiors","address":"2253 Cole St, Birmingham, MI 48009","lat":42.555026,"lng":-83.217586,"lastVisited":null,"nickname":""},{"id":226,"name":"James Douglas Interiors LLC - Interior Designs","address":"2007 Cole St, Birmingham, MI 48009","lat":42.554892,"lng":-83.20638,"lastVisited":null,"nickname":""},{"id":227,"name":"Homework Interiors","address":"s Rail District, 2239 Cole St, Birmingham, MI 48009","lat":42.548092,"lng":-83.221076,"lastVisited":null,"nickname":""},{"id":228,"name":"Gregory Aerts & Associates","address":"132 N Old Woodward Ave, Birmingham, MI 48009","lat":42.550982,"lng":-83.203662,"lastVisited":null,"nickname":""},{"id":229,"name":"Glenda Meads Architects","address":"114 S Old Woodward Ave, Birmingham, MI 48009","lat":42.536394,"lng":-83.221166,"lastVisited":null,"nickname":""},{"id":230,"name":"Designs Unlimited Custom Cabinetry","address":"104 Willits St, Birmingham, MI 48009","lat":42.552904,"lng":-83.206966,"lastVisited":null,"nickname":""},{"id":231,"name":"DesignTeam Plus, Inc.","address":"975 E Maple Rd #210, Birmingham, MI 48009","lat":42.535878,"lng":-83.20893,"lastVisited":null,"nickname":""},{"id":232,"name":"De Giulio Kitchen Studio","address":"34222 Woodward Ave, Birmingham, MI 48009","lat":42.549528,"lng":-83.208558,"lastVisited":null,"nickname":""},{"id":233,"name":"Craig Steinhous & Associates Inc","address":"187 S Old Woodward Ave, Birmingham, MI 48009","lat":42.536824,"lng":-83.223516,"lastVisited":null,"nickname":""},{"id":234,"name":"Brookside Residences","address":"369 N Old Woodward Ave, Birmingham, MI 48009","lat":42.541096,"lng":-83.200918,"lastVisited":null,"nickname":""},{"id":235,"name":"Brian Neeper Architecture","address":"259 E Frank St, Birmingham, MI 48009","lat":42.558318,"lng":-83.213222,"lastVisited":null,"nickname":""},{"id":236,"name":"Birmingham Kitchen Baths","address":"363 E Maple Rd, Birmingham, MI 48009","lat":42.541734,"lng":-83.211948,"lastVisited":null,"nickname":""},{"id":237,"name":"PDC Designs","address":"31455 Southfield Rd, Beverly Hills, MI 48025","lat":42.52368,"lng":-83.22751,"lastVisited":null,"nickname":""},{"id":238,"name":"Kalabat Development & Construction","address":"31333 Southfield Rd Suite 250, Beverly Hills, MI 48025","lat":42.533832,"lng":-83.228978,"lastVisited":null,"nickname":""},{"id":239,"name":"Gala & Associates Inc","address":"31455 Southfield Rd # 202, Beverly Hills, MI 48025","lat":42.530988,"lng":-83.221146,"lastVisited":null,"nickname":""},{"id":240,"name":"William Ellis Co","address":"3311 12 Mile Rd #2, Berkley, MI 48072","lat":42.498054,"lng":-83.182598,"lastVisited":null,"nickname":""},{"id":241,"name":"D & S Contractors","address":"3500 W Eleven Mile Rd, Berkley, MI 48072","lat":42.503688,"lng":-83.176698,"lastVisited":null,"nickname":""},{"id":242,"name":"Cobblestone Kitchen & Bath","address":"3311 12 Mile Rd, Berkley, MI 48072","lat":42.509296,"lng":-83.185756,"lastVisited":null,"nickname":""},{"id":243,"name":"Avenue Group Real Estate","address":"2985 12 Mile Rd, Berkley, MI 48072","lat":42.512026,"lng":-83.189638,"lastVisited":null,"nickname":""},{"id":244,"name":"Finished Spaces LLC","address":"3300 Auburn Rd Suite #210, Auburn Hills, MI 48326","lat":42.691732,"lng":-83.24634,"lastVisited":null,"nickname":""},{"id":245,"name":"Fieldstone Architecture & Engineering","address":"3400 Auburn Rd #200, Auburn Hills, MI 48326","lat":42.678544,"lng":-83.239036,"lastVisited":null,"nickname":""},{"id":246,"name":"Romeo Kitchen & Bath LLC","address":"80720 Capac Rd, Armada, MI 48005","lat":42.85111,"lng":-82.886134,"lastVisited":null,"nickname":""},{"id":247,"name":"Designhaus Architecture","address":"3300 Auburn Rd Suite 300, Auburn Hills, MI 48326","lat":42.679048,"lng":-83.247026,"lastVisited":null,"nickname":""},{"id":248,"name":"Thompson-Phelan Group Inc","address":"9834 Dixie Hwy, Ira Township, MI 48023","lat":42.606782,"lng":-82.564876,"lastVisited":null,"nickname":""}];
+
+        // Application State
+        let appState = {
+            addresses: [],
+            deletedAddresses: [],
+            startLocation: null,
+            currentRoute: null,
+            map: null,
+            mapLayers: []
+        };
+
+        // Initialize app
+        function initApp() {
+            loadData();
+            initMap();
+            bindEvents();
+            renderAddressList();
+            renderDeletedList();
+        }
+
+        // Load data from memory (no localStorage)
+        function loadData() {
+            appState.addresses = [...INITIAL_ADDRESSES];
+            appState.deletedAddresses = [];
+        }
+
+        // Initialize Leaflet map
+        function initMap() {
+            appState.map = L.map('map').setView([42.5, -83.1], 10);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(appState.map);
+        }
+
+        // Bind event listeners
+        function bindEvents() {
+            document.getElementById('useLocationBtn').addEventListener('click', useCurrentLocation);
+            document.getElementById('generateRouteBtn').addEventListener('click', generateRoute);
+            document.getElementById('addStopBtn').addEventListener('click', () => openModal('addStopModal'));
+            document.getElementById('createAddressBtn').addEventListener('click', createNewAddress);
+            document.getElementById('searchAddresses').addEventListener('input', (e) => renderAddressList(e.target.value));
+            document.getElementById('sortBy').addEventListener('change', () => renderAddressList());
+
+            // Tab switching
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+            });
+        }
+
+        // Use current location
+        function useCurrentLocation() {
+            if (!navigator.geolocation) {
+                showToast('Geolocation not supported');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    appState.startLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude,
+                        address: `${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`
+                    };
+                    document.getElementById('selectedStart').innerHTML = `<strong>Starting from:</strong> ${appState.startLocation.address}`;
+                    document.getElementById('selectedStart').classList.remove('hidden');
+                    showToast('Location acquired!');
+                },
+                () => {
+                    showToast('Could not get location');
+                }
+            );
+        }
+
+        // Generate route
+        async function generateRoute() {
+            const startAddress = document.getElementById('startAddress').value.trim();
+            const numStops = parseInt(document.getElementById('numStops').value);
+            const returnToStart = document.getElementById('returnToStart').checked;
+            const prioritizeUnvisited = document.getElementById('prioritizeUnvisited').checked;
+
+            // Validate
+            if (!appState.startLocation && !startAddress) {
+                showToast('Please provide a starting point');
+                return;
+            }
+
+            // If manual address, geocode it (simplified - use center of Detroit)
+            if (!appState.startLocation && startAddress) {
+                appState.startLocation = {
+                    lat: 42.4,
+                    lng: -83.1,
+                    address: startAddress
+                };
+            }
+
+            // Show status
+            const statusContainer = document.getElementById('statusContainer');
+            statusContainer.classList.remove('hidden');
+            statusContainer.className = 'card';
+
+            const statuses = [
+                `Analyzing ${appState.addresses.length} locations...`,
+                'Calculating distances...',
+                'Optimizing route order...',
+                'Finding shortest path...',
+                'Almost there...'
+            ];
+
+            let statusIndex = 0;
+            statusContainer.innerHTML = `<div class="status-message"><span class="loading-spinner"></span>${statuses[0]}</div>`;
+
+            const statusInterval = setInterval(() => {
+                statusIndex++;
+                if (statusIndex < statuses.length) {
+                    statusContainer.innerHTML = `<div class="status-message"><span class="loading-spinner"></span>${statuses[statusIndex]}</div>`;
+                }
+            }, 500);
+
+            // Simulate processing time
+            await new Promise(resolve => setTimeout(resolve, 2500));
+
+            clearInterval(statusInterval);
+            statusContainer.classList.add('hidden');
+
+            // Calculate route
+            const route = calculateOptimalRoute(
+                appState.startLocation,
+                numStops,
+                returnToStart,
+                prioritizeUnvisited
+            );
+
+            appState.currentRoute = route;
+            displayRoute(route);
+            showToast('Route generated!');
+        }
+
+        // Calculate optimal route using nearest neighbor
+        function calculateOptimalRoute(start, numStops, returnToStart, prioritizeUnvisited) {
+            // Filter and score addresses
+            let availableAddresses = appState.addresses.map(addr => {
+                const dist = calculateDistance(start.lat, start.lng, addr.lat, addr.lng);
+                let score = dist;
+
+                // Prioritize unvisited
+                if (prioritizeUnvisited) {
+                    if (!addr.lastVisited) {
+                        score *= 0.5; // Prefer never visited
+                    } else {
+                        const daysSince = (Date.now() - new Date(addr.lastVisited).getTime()) / (1000 * 60 * 60 * 24);
+                        if (daysSince > 30) score *= 0.7; // Prefer not visited in 30+ days
+                    }
+                }
+
+                return { ...addr, score };
+            });
+
+            // Get N closest (by score)
+            availableAddresses.sort((a, b) => a.score - b.score);
+            const selectedAddresses = availableAddresses.slice(0, Math.min(numStops, availableAddresses.length));
+
+            // Order using nearest neighbor
+            const route = [];
+            let current = start;
+            const remaining = [...selectedAddresses];
+
+            while (remaining.length > 0) {
+                let nearest = null;
+                let nearestDist = Infinity;
+
+                remaining.forEach(addr => {
+                    const dist = calculateDistance(current.lat, current.lng, addr.lat, addr.lng);
+                    if (dist < nearestDist) {
+                        nearestDist = dist;
+                        nearest = addr;
+                    }
+                });
+
+                if (nearest) {
+                    route.push(nearest);
+                    remaining.splice(remaining.indexOf(nearest), 1);
+                    current = nearest;
+                }
+            }
+
+            // Calculate totals
+            let totalDistance = 0;
+            let currentPos = start;
+
+            route.forEach(stop => {
+                const dist = calculateDistance(currentPos.lat, currentPos.lng, stop.lat, stop.lng);
+                stop.distanceFromPrevious = dist * 1.3; // Road distance multiplier
+                totalDistance += stop.distanceFromPrevious;
+                currentPos = stop;
+            });
+
+            if (returnToStart && route.length > 0) {
+                const returnDist = calculateDistance(currentPos.lat, currentPos.lng, start.lat, start.lng) * 1.3;
+                totalDistance += returnDist;
+            }
+
+            const totalTime = (totalDistance / 30) * 60 + (route.length * 10); // 30mph, 10min per stop
+
+            return {
+                start,
+                stops: route,
+                returnToStart,
+                totalDistance,
+                totalTime
+            };
+        }
+
+        // Haversine distance formula
+        function calculateDistance(lat1, lng1, lat2, lng2) {
+            const R = 3959; // Earth radius in miles
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        // Display route on map and in list
+        function displayRoute(route) {
+            // Clear existing layers
+            appState.mapLayers.forEach(layer => appState.map.removeLayer(layer));
+            appState.mapLayers = [];
+
+            const bounds = [];
+
+            // Add start marker
+            const startMarker = L.marker([route.start.lat, route.start.lng], {
+                icon: L.divIcon({
+                    className: 'custom-marker',
+                    html: '<div style="background:#28A745;color:#FFF;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;border:3px solid #FFF;box-shadow:0 2px 8px rgba(0,0,0,0.3);">S</div>'
+                })
+            }).addTo(appState.map);
+            appState.mapLayers.push(startMarker);
+            bounds.push([route.start.lat, route.start.lng]);
+
+            // Add route line and stop markers
+            const routeCoords = [[route.start.lat, route.start.lng]];
+
+            route.stops.forEach((stop, index) => {
+                routeCoords.push([stop.lat, stop.lng]);
+                bounds.push([stop.lat, stop.lng]);
+
+                const marker = L.marker([stop.lat, stop.lng], {
+                    icon: L.divIcon({
+                        className: 'custom-marker',
+                        html: `<div style="background:#FF6B35;color:#FFF;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;border:3px solid #FFF;box-shadow:0 2px 8px rgba(0,0,0,0.3);">${index + 1}</div>`
+                    })
+                }).addTo(appState.map).bindPopup(`<strong>${stop.name}</strong><br>${stop.address}`);
+                appState.mapLayers.push(marker);
+            });
+
+            if (route.returnToStart) {
+                routeCoords.push([route.start.lat, route.start.lng]);
+            }
+
+            // Draw route line
+            const polyline = L.polyline(routeCoords, {
+                color: '#FF6B35',
+                weight: 5,
+                opacity: 0.8
+            }).addTo(appState.map);
+            appState.mapLayers.push(polyline);
+
+            // Fit bounds
+            if (bounds.length > 0) {
+                appState.map.fitBounds(bounds, { padding: [50, 50] });
+            }
+
+            // Render route summary and stops
+            renderRouteSummary(route);
+            renderRouteStops(route);
+
+            // Show add stop button
+            document.getElementById('addStopBtn').classList.remove('hidden');
+        }
+
+        // Render route summary
+        function renderRouteSummary(route) {
+            const hours = Math.floor(route.totalTime / 60);
+            const minutes = Math.round(route.totalTime % 60);
+
+            const html = `
+                <div class="route-summary">
+                    <h3>Route Summary</h3>
+                    <div class="stat">
+                        <span>Total Distance:</span>
+                        <span>${route.totalDistance.toFixed(1)} miles</span>
+                    </div>
+                    <div class="stat">
+                        <span>Estimated Time:</span>
+                        <span>${hours}h ${minutes}m</span>
+                    </div>
+                    <div class="stat">
+                        <span>Number of Stops:</span>
+                        <span>${route.stops.length}</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('routeSummary').innerHTML = html;
+            document.getElementById('routeSummary').classList.remove('hidden');
+        }
+
+        // Render route stops
+        function renderRouteStops(route) {
+            const container = document.getElementById('routeStops');
+            let html = '';
+
+            route.stops.forEach((stop, index) => {
+                const timeToStop = Math.round((stop.distanceFromPrevious / 30) * 60);
+                const lastVisited = stop.lastVisited ? new Date(stop.lastVisited).toLocaleDateString() : 'Never visited';
+
+                html += `
+                    <div class="stop-item" data-stop-id="${stop.id}">
+                        <div>
+                            <span class="stop-number">${index + 1}</span>
+                            <span class="stop-name">${stop.name}</span>
+                            ${stop.nickname ? `<div class="nickname">${stop.nickname}</div>` : ''}
+                        </div>
+                        <div class="stop-address">${stop.address}</div>
+                        <div class="stop-meta">
+                            ${stop.distanceFromPrevious.toFixed(1)} miles • ${timeToStop} min from previous • Last visited: ${lastVisited}
+                        </div>
+                        <div class="stop-actions">
+                            <div class="checkbox-group" style="margin: 0;">
+                                <input type="checkbox" id="complete-${stop.id}" onchange="markComplete(${stop.id})">
+                                <label for="complete-${stop.id}">Mark Complete</label>
+                            </div>
+                            <button class="btn btn-danger btn-small" onclick="removeStop(${stop.id})">Remove</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Mark stop complete
+        window.markComplete = function(stopId) {
+            const address = appState.addresses.find(a => a.id === stopId);
+            if (address) {
+                address.lastVisited = new Date().toISOString();
+                const stopItem = document.querySelector(`[data-stop-id="${stopId}"]`);
+                stopItem.classList.add('completed');
+                showToast('Stop marked complete!');
+            }
+        };
+
+        // Remove stop from route
+        window.removeStop = function(stopId) {
+            if (!appState.currentRoute) return;
+
+            appState.currentRoute.stops = appState.currentRoute.stops.filter(s => s.id !== stopId);
+
+            // Recalculate distances
+            let totalDistance = 0;
+            let currentPos = appState.currentRoute.start;
+
+            appState.currentRoute.stops.forEach(stop => {
+                const dist = calculateDistance(currentPos.lat, currentPos.lng, stop.lat, stop.lng);
+                stop.distanceFromPrevious = dist * 1.3;
+                totalDistance += stop.distanceFromPrevious;
+                currentPos = stop;
+            });
+
+            if (appState.currentRoute.returnToStart && appState.currentRoute.stops.length > 0) {
+                const returnDist = calculateDistance(currentPos.lat, currentPos.lng, appState.currentRoute.start.lat, appState.currentRoute.start.lng) * 1.3;
+                totalDistance += returnDist;
+            }
+
+            appState.currentRoute.totalDistance = totalDistance;
+            appState.currentRoute.totalTime = (totalDistance / 30) * 60 + (appState.currentRoute.stops.length * 10);
+
+            displayRoute(appState.currentRoute);
+            showToast('Stop removed!');
+        };
+
+        // Create new address
+        function createNewAddress() {
+            const name = document.getElementById('newName').value.trim();
+            const address = document.getElementById('newAddress').value.trim();
+            const city = document.getElementById('newCity').value.trim();
+            const state = document.getElementById('newState').value.trim();
+            const zip = document.getElementById('newZip').value.trim();
+            const nickname = document.getElementById('newNickname').value.trim();
+
+            if (!name || !address) {
+                showToast('Name and address required');
+                return;
+            }
+
+            const fullAddress = `${address}, ${city}, ${state} ${zip}`;
+            const newId = Math.max(...appState.addresses.map(a => a.id), 0) + 1;
+
+            // Simplified geocoding - place near Detroit center with random offset
+            const newAddress = {
+                id: newId,
+                name,
+                address: fullAddress,
+                lat: 42.4 + (Math.random() - 0.5) * 0.2,
+                lng: -83.1 + (Math.random() - 0.5) * 0.2,
+                lastVisited: null,
+                nickname
+            };
+
+            appState.addresses.push(newAddress);
+            renderAddressList();
+            showToast('Address created!');
+
+            // Clear form
+            document.getElementById('newName').value = '';
+            document.getElementById('newAddress').value = '';
+            document.getElementById('newZip').value = '';
+            document.getElementById('newNickname').value = '';
+        }
+
+        // Render address list
+        function renderAddressList(searchTerm = '') {
+            const sortBy = document.getElementById('sortBy').value;
+            let addresses = [...appState.addresses];
+
+            // Filter by search
+            if (searchTerm) {
+                addresses = addresses.filter(a =>
+                    a.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    a.address.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+
+            // Sort
+            if (sortBy === 'name') {
+                addresses.sort((a, b) => a.name.localeCompare(b.name));
+            } else if (sortBy === 'lastVisited') {
+                addresses.sort((a, b) => {
+                    if (!a.lastVisited && !b.lastVisited) return 0;
+                    if (!a.lastVisited) return 1;
+                    if (!b.lastVisited) return -1;
+                    return new Date(b.lastVisited) - new Date(a.lastVisited);
+                });
+            } else if (sortBy === 'neverVisited') {
+                addresses.sort((a, b) => {
+                    if (!a.lastVisited && !b.lastVisited) return 0;
+                    if (!a.lastVisited) return -1;
+                    if (!b.lastVisited) return 1;
+                    return 0;
+                });
+            }
+
+            const container = document.getElementById('addressList');
+            let html = '';
+
+            addresses.forEach(addr => {
+                const lastVisited = addr.lastVisited ? new Date(addr.lastVisited).toLocaleDateString() : 'Never visited';
+                html += `
+                    <div class="address-item">
+                        <div>
+                            <strong>${addr.name}</strong>
+                            ${addr.nickname ? `<span class="nickname"> - ${addr.nickname}</span>` : ''}
+                            <div style="font-size:12px;color:#666;">${addr.address}</div>
+                            <div style="font-size:11px;color:#999;">Last visited: ${lastVisited}</div>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <button class="btn btn-secondary btn-small" onclick="editNickname(${addr.id})">Edit Nickname</button>
+                            <button class="btn btn-danger btn-small" onclick="deleteAddress(${addr.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html || '<p style="padding:16px;text-align:center;color:#999;">No addresses found</p>';
+        }
+
+        // Edit nickname
+        window.editNickname = function(addressId) {
+            const addr = appState.addresses.find(a => a.id === addressId);
+            if (!addr) return;
+
+            const newNickname = prompt('Enter nickname:', addr.nickname);
+            if (newNickname !== null) {
+                addr.nickname = newNickname.trim();
+                renderAddressList();
+                showToast('Nickname updated!');
+            }
+        };
+
+        // Delete address
+        let deleteAddressId = null;
+        window.deleteAddress = function(addressId) {
+            deleteAddressId = addressId;
+            openModal('deleteConfirmModal');
+        };
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            if (deleteAddressId) {
+                const addr = appState.addresses.find(a => a.id === deleteAddressId);
+                if (addr) {
+                    appState.deletedAddresses.push({
+                        ...addr,
+                        deletedDate: new Date().toISOString()
+                    });
+                    appState.addresses = appState.addresses.filter(a => a.id !== deleteAddressId);
+                    renderAddressList();
+                    renderDeletedList();
+                    showToast('Address deleted!');
+                }
+            }
+            closeModal('deleteConfirmModal');
+            deleteAddressId = null;
+        });
+
+        // Render deleted list
+        function renderDeletedList() {
+            const container = document.getElementById('deletedList');
+            let html = '';
+
+            appState.deletedAddresses.forEach(addr => {
+                const deletedDate = new Date(addr.deletedDate).toLocaleDateString();
+                html += `
+                    <div class="address-item">
+                        <div>
+                            <strong>${addr.name}</strong>
+                            <div style="font-size:12px;color:#666;">${addr.address}</div>
+                            <div style="font-size:11px;color:#999;">Deleted: ${deletedDate}</div>
+                        </div>
+                        <button class="btn btn-primary btn-small" onclick="restoreAddress(${addr.id})">Restore</button>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html || '<p style="padding:16px;text-align:center;color:#999;">No deleted addresses</p>';
+        }
+
+        // Restore address
+        window.restoreAddress = function(addressId) {
+            const addr = appState.deletedAddresses.find(a => a.id === addressId);
+            if (addr) {
+                delete addr.deletedDate;
+                appState.addresses.push(addr);
+                appState.deletedAddresses = appState.deletedAddresses.filter(a => a.id !== addressId);
+                renderAddressList();
+                renderDeletedList();
+                showToast('Address restored!');
+            }
+        };
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // Modal helpers
+        window.openModal = function(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        };
+
+        window.closeModal = function(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        };
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
